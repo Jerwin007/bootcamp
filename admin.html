@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  
+</head>
+
+<body>
+  
+  <main style="padding:20px">
+    <h2>Admin — Create Product</h2>
+    <form id="pform">
+      <label for="title">Title</label>
+      <input id="title" type="text" placeholder="Title" required />
+      <br>
+      <br>
+
+      <label for="slug">Slug</label>
+      <input id="slug" type="text" placeholder="Slug" required />
+      <br>
+      <br>
+
+      <label for="price">Price</label>
+      <input id="price" type="number" placeholder="Price" required min="0" />
+      <br>
+      <br>
+
+      <label for="stock">Stock</label>
+      <input id="stock" type="number" placeholder="Stock" required min="0" />
+      <br>
+      <br>
+
+      <label for="images">Images (comma separated URLs)</label>
+      <input id="images" type="text" placeholder="Images (comma separated URLs)" />
+      <br>
+      <br>
+
+      <button type="submit">Create</button>
+    </form>
+  </main>
+
+  <script>
+    const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+      ? 'http://localhost:8080/api'
+      : (window.location.origin + '/api');
+
+    function isValidURL(str) {
+      try { new URL(str); return true; } catch (_) { return false; }
+    }
+
+    document.getElementById('pform').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = localStorage.getItem('token');
+      if (!token) return alert('Please login as admin');
+
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      btn.innerText = 'Creating...';
+
+      const imagesRaw = document.getElementById('images').value;
+      const images = imagesRaw.split(',').map(s => s.trim()).filter(isValidURL);
+
+      const body = {
+        title: document.getElementById('title').value,
+        slug: document.getElementById('slug').value,
+        price: Number(document.getElementById('price').value),
+        stock: Number(document.getElementById('stock').value),
+        images
+      };
+
+      const res = await fetch(API + '/admin/products', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify(body)
+      });
+
+      btn.disabled = false;
+      btn.innerText = 'Create';
+
+      if (res.ok) alert('Product created successfully');
+      else {
+        const err = await res.json();
+        alert('Error: ' + (err.message || 'Something went wrong'));
+      }
+    });
+  </script>
+</body>
+</html>

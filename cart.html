@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset='utf-8'><title>Cart</title><link rel='stylesheet' href='/css/styles.css'></head>
+<body>
+  <main style='padding:20px'>
+    <h2>Your Cart</h2>
+    <div id='cart'></div>
+    <button id='checkout'>Checkout (mock)</button>
+  </main>
+  <script>
+const API = (location.hostname === 'localhost' || location.hostname==='127.0.0.1') ? 'http://localhost:8080/api' : (window.location.origin + '/api');
+async function load(){
+  const token = localStorage.getItem('token');
+  if(!token) return document.getElementById('cart').innerText = 'Please login';
+  const res = await fetch(API + '/cart', { headers:{'Authorization':'Bearer '+token}});
+  const j = await res.json();
+  const root = document.getElementById('cart'); root.innerHTML='';
+  j.items.forEach(it=>{
+    const d = document.createElement('div'); d.innerText = it.title + ' × ' + it.qty + ' — ₹' + it.unit_price; root.appendChild(d);
+  });
+}
+load();
+document.getElementById('checkout').addEventListener('click', async ()=>{
+  const token = localStorage.getItem('token');
+  const res = await fetch(API + '/orders/create', { method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body: JSON.stringify({ address: { line1:'Test', city:'City' } }) });
+  if(res.ok){ alert('Order placed'); window.location.href='/'; } else alert('Error');
+});
+  </script>
+</body></html>
